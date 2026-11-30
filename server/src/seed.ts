@@ -56,6 +56,21 @@ export async function seed(db: DatabaseSync): Promise<void> {
   const adminAddr = insertAddress.run('4700 Keele St', 'Toronto', 'ON', 'Canada', 'M3J 1P3', '416-555-0100').lastInsertRowid;
   insertUser.run('admin@estore.test', await hashPassword('admin123'), 'Store', 'Admin', 'admin', adminAddr, null, null, null);
   const janeAddr = insertAddress.run('567 Yonge St', 'Toronto', 'ON', 'Canada', 'M4Y 1Z2', '647-555-0199').lastInsertRowid;
-  insertUser.run('jane@estore.test', await hashPassword('password123'), 'Jane', 'Doe', 'customer', janeAddr,
-    'Jane Doe', '4111111111111111', '12/28');
+  const janeId = insertUser.run('jane@estore.test', await hashPassword('password123'), 'Jane', 'Doe', 'customer', janeAddr,
+    'Jane Doe', '4111111111111111', '12/28').lastInsertRowid;
+
+  // Two past orders for Jane, so order history and the admin sales report have something to show.
+  // [created_at, [item id, qty, unit price cents][]]; item ids follow the order of `items` above.
+  const pastOrders: [string, [number, number, number][]][] = [
+    ['2026-10-02 18:24:10', [[1, 1, 3999], [10, 1, 1999]]],
+    ['2026-11-15 20:05:42', [[3, 2, 3499]]],
+  ];
+  const insertOrder = db.prepare(`INSERT INTO po (user_id, created_at, total_cents, ship_street, ship_city, ship_province, ship_country, ship_zip, ship_phone, card_last4)
+    VALUES (?, ?, ?, '567 Yonge St', 'Toronto', 'ON', 'Canada', 'M4Y 1Z2', '647-555-0199', '1111')`);
+  const insertLine = db.prepare('INSERT INTO po_item (po_id, item_id, qty, price_cents) VALUES (?, ?, ?, ?)');
+  for (const [createdAt, lines] of pastOrders) {
+    const total = lines.reduce((sum, [, qty, price]) => sum + qty * price, 0);
+    const poId = insertOrder.run(janeId, createdAt, total).lastInsertRowid;
+    for (const [itemId, qty, price] of lines) insertLine.run(poId, itemId, qty, price);
+  }
 }

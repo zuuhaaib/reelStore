@@ -1,0 +1,73 @@
+/* Account (profile) and admin pages. Same system as index.css: elevation by lightness only, white pill = primary,
+   amber stays reserved for stock marks. Kept in its own file so feature branches don't collide in index.css. */
+
+.page-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.section-title { font-size: var(--fs-section); line-height: 22px; font-weight: 600; margin: 0 0 12px; }
+.hint { margin: 0; color: var(--faint); font-size: var(--fs-small); line-height: 16px; }
+.actions { display: flex; align-items: center; gap: 12px; }
+input:disabled { color: var(--faint); border-color: var(--rule); }
+a.back { display: inline-block; color: var(--muted); text-decoration: none; }
+a.back:hover { color: var(--text); }
+
+/* ---- Profile: form card beside order history ---- */
+.account { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 32px; align-items: start; }
+.form-card { background: var(--surface); border-radius: var(--radius-card); padding: 24px var(--pad); display: grid; gap: 16px; }
+.form-card .section-title { margin: 0; }
+textarea {
+  font: inherit; color: var(--text); padding: 10px 12px; min-height: 96px; resize: vertical;
+  background: var(--ground); border: 1px solid var(--control); border-radius: var(--radius-field);
+}
+textarea:hover { border-color: #5c5c5c; }
+
+.orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.order { background: var(--surface); border-radius: 16px; padding: 16px 20px; display: grid; gap: 10px; }
+.order-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.order-lines { list-style: none; margin: 0; padding: 10px 0 0; display: grid; gap: 4px; border-top: 1px solid var(--rule); }
+.order-lines li { display: flex; justify-content: space-between; gap: 12px; }
+.order-foot { margin: 0; color: var(--faint); font-size: var(--fs-small); line-height: 16px; }
+
+/* ---- Admin ---- */
+.tabs a {
+  height: 40px; display: inline-flex; align-items: center; color: var(--muted); font-weight: 500; text-decoration: none;
+  white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabs a:hover { color: var(--text); }
+.tabs a.active { color: var(--text); border-bottom-color: var(--text); }
+.admin-tabs { margin-top: 0; }
+.admin-body { padding-top: 24px; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin-bottom: 20px; }
+.filters label { font-size: var(--fs-small); gap: 4px; }
+.filters input, .filters select { height: var(--control-height); border-radius: 999px; padding: 0 14px; }
+.filters select { padding-right: 32px; }
+.filters .spacer { flex: 1; }
+
+.stats { display: flex; gap: 40px; flex-wrap: wrap; margin: 0 0 20px; }
+.stats div { display: grid; gap: 2px; }
+.stats dt { color: var(--muted); font-size: var(--fs-small); }
+.stats dd { margin: 0; font-size: var(--fs-price); line-height: 30px; font-weight: 600; }
+
+.table-wrap { overflow-x: auto; background: var(--surface); border-radius: 16px; }
+.data { width: 100%; border-collapse: collapse; }
+.data th, .data td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.data th { color: var(--muted); font-weight: 500; font-size: var(--fs-small); white-space: nowrap; }
+.data tbody tr:last-child td { border-bottom: 0; }
+.data .right { text-align: right; }
+.data .nowrap { white-space: nowrap; }
+.data .thumb { width: 30px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-cover); display: block; background: var(--raised); }
+.data a { text-decoration: none; font-weight: 500; }
+.data a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.data .lines { color: var(--muted); }
+.data .lines div + div { margin-top: 2px; }
+.tag { display: inline-block; padding: 0 8px; border-radius: 999px; background: var(--raised); font-size: var(--fs-small); line-height: 20px; }
+
+.item-form { max-width: 640px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+@media (max-width: 640px) {
+  .account { grid-template-columns: 1fr; }
+  .form-card { padding: 20px 16px; }
+  .row3 { grid-template-columns: 1fr; }
+  .stats { gap: 24px; }
+  .data th, .data td { padding: 8px 12px; }
+}

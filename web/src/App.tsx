@@ -3,7 +3,15 @@ import { useAuth } from './auth.tsx'
 import Catalog from './pages/Catalog.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
 import Login from './pages/Login.tsx'
+import Profile from './pages/Profile.tsx'
 import Register from './pages/Register.tsx'
+import AdminInventory from './pages/admin/AdminInventory.tsx'
+import AdminItemForm from './pages/admin/AdminItemForm.tsx'
+import AdminLayout from './pages/admin/AdminLayout.tsx'
+import AdminSales from './pages/admin/AdminSales.tsx'
+import AdminStockHistory from './pages/admin/AdminStockHistory.tsx'
+import AdminUser from './pages/admin/AdminUser.tsx'
+import AdminUsers from './pages/admin/AdminUsers.tsx'
 
 export default function App() {
   const { user, loading, logout } = useAuth()
@@ -26,6 +34,8 @@ export default function App() {
             {loading ? null : user ? (
               <>
                 <span className="muted">Hi, {user.firstName}</span>
+                {user.role === 'admin' && <Link to="/admin">Admin</Link>}
+                <Link to="/profile">Account</Link>
                 <button className="secondary" onClick={() => logout().then(() => navigate('/'))}>Sign out</button>
               </>
             ) : (
@@ -44,6 +54,16 @@ export default function App() {
           <Route path="/items/:id" element={<ItemDetail />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminSales />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="users/:id" element={<AdminUser />} />
+            <Route path="items" element={<AdminInventory />} />
+            <Route path="items/new" element={<AdminItemForm key="new" />} />
+            <Route path="items/:id" element={<AdminItemForm />} />
+            <Route path="stock-history" element={<AdminStockHistory />} />
+          </Route>
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>
       </main>

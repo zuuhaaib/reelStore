@@ -67,4 +67,36 @@ export const userDao = {
       );
     });
   },
+
+  /** Every account, for the admin customer list. */
+  list(): UserRow[] {
+    return db.prepare('SELECT * FROM users ORDER BY last_name, first_name, id').all() as UserRow[];
+  },
+
+  /** Changes only the fields given. The user's address row is edited in place (orders keep their own copy). */
+  update(id: number, c: UserChanges): void {
+    transaction(() => {
+      if (c.firstName !== undefined) db.prepare('UPDATE users SET first_name = ? WHERE id = ?').run(c.firstName, id);
+      if (c.lastName !== undefined) db.prepare('UPDATE users SET last_name = ? WHERE id = ?').run(c.lastName, id);
+      if (c.card) {
+        db.prepare('UPDATE users SET card_name = ?, card_number = ?, card_expiry = ? WHERE id = ?')
+          .run(c.card.name, c.card.number, c.card.expiry, id);
+      }
+      if (c.address) {
+        const a = c.address;
+        const { address_id } = db.prepare('SELECT address_id FROM users WHERE id = ?').get(id) as { address_id: number | null };
+        if (address_id) {
+          db.prepare('UPDATE address SET street = ?, city = ?, province = ?, country = ?, zip = ?, phone = ? WHERE id = ?')
+            .run(a.street, a.city, a.province, a.country, a.zip, a.phone, address_id);
+        } else {
+          const newId = db
+            .prepare('INSERT INTO address (street, city, province, country, zip, phone) VALUES (?, ?, ?, ?, ?, ?)')
+            .run(a.street, a.city, a.province, a.country, a.zip, a.phone).lastInsertRowid;
+          db.prepare('UPDATE users SET address_id = ? WHERE id = ?').run(newId, id);
+        }
+      }
+    });
+  },
 };
+
+export type UserChanges = { firstName?: string; lastName?: string; address?: Address; card?: Card };

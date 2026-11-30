@@ -38,11 +38,11 @@ Status legend: ✅ built · ⏳ planned (owner in brackets)
 | POST | `/auth/logout` | | `204` |
 | GET | `/me` | | `200 { user }`. `401` if signed out |
 
-## Profile ⏳ [teammate]
+## Profile ✅ [teammate], signed in
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| PUT | `/me` | any of `{ firstName, lastName, address, card }` | `200 { user }` |
+| PUT | `/me` | any of `{ firstName, lastName, address, card }` | `200 { user }`. Fields left out are unchanged; email, password and role can't be changed here. `400` if no field given |
 | GET | `/me/orders` | | `200 { orders: Order[] }` newest first |
 
 ## Catalog ✅ [me], public
@@ -73,19 +73,23 @@ Unknown `sort`/`dir` values or a repeated parameter give `400`.
 
 Failures: `409 { error, items: [{ itemId, available }] }` when stock is short; `402 { error: "Credit Card Authorization Failed." }` when payment is denied (cart is kept, user can retry).
 
-## Admin ⏳ [teammate], admin role
+## Admin ✅ [teammate], admin role
+
+Every `/admin/*` route answers `401` when signed out and `403` for customers.
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| GET | `/admin/orders?customer=&item=&from=&to=` | | `200 { orders: (Order & { customer: { id, email, name } })[] }` |
+| GET | `/admin/orders?customer=&item=&from=&to=` | | `200 { orders: (Order & { customer: { id, email, name } })[] }` newest first. `customer` matches email or name, `item` matches item name or id, `from`/`to` are `YYYY-MM-DD` (both inclusive) |
 | GET | `/admin/users` | | `200 { users: User[] }` |
 | GET | `/admin/users/:id` | | `200 { user, orders: Order[] }` |
 | PUT | `/admin/users/:id` | same as `PUT /me` | `200 { user }` |
-| POST | `/admin/items` | Item without `id` | `201 { item }` |
-| PUT | `/admin/items/:id` | any Item fields; `quantity` change is logged | `200 { item }` |
-| GET | `/admin/inventory-log?item=` | | `200 { entries: [{ itemId, change, reason, createdAt }] }` |
+| POST | `/admin/items` | Item without `id` (`imageUrl`, `trailerUrl` optional; no image gets a generated cover) | `201 { item }`. Starting stock is logged as "New item" |
+| PUT | `/admin/items/:id` | any Item fields, plus optional `reason` (text for the log, default "Admin edit") | `200 { item }`. A `quantity` change is logged |
+| GET | `/admin/inventory-log?item=` | | `200 { entries: [{ itemId, itemName, change, reason, createdAt }] }` newest first; `item` is an item id |
 
-## Payment service ⏳ [teammate] (separate app, not under `/api`)
+Stock changes from checkout should be logged too: `inventoryDao.add(itemId, -qty, 'Order #<id>')`.
+
+## Payment service ✅ [teammate] (separate app in `payment/`, not under `/api`)
 
 `POST http://<payment-host>/pay`
 
@@ -95,6 +99,18 @@ Failures: `409 { error, items: [{ itemId, available }] }` when stock is short; `
 // response 200
 { "approved": true, "transactionId": "txn_000042" }
 { "approved": false, "reason": "declined" }   // every 3rd request
+{ "approved": false, "reason": "card expired" }
+// 400 { error } for a malformed request (bad amount or card fields); those don't count toward "every 3rd"
 ```
 
-The main server reads the URL from `PAYMENT_URL` (default `http://localhost:4000`). Until the service exists, checkout can stub it.
+`GET /health` returns `{ "ok": true }`.
+
+The main server reads the URL from `PAYMENT_URL` (default `http://localhost:4000`). Checkout calls it through `server/src/paymentClient.ts`:
+
+```ts
+import { charge } from '../paymentClient.ts';
+const result = await charge(totalCents, card);   // throws HttpError 503 if the service is down
+if (!result.approved) throw new HttpError(402, 'Credit Card Authorization Failed.');
+```
+
+To save the order, `orderDao.create({ userId, totalCents, shipping, cardLast4, lines })` inserts the order and its lines in one transaction, and `getOrder(id)` in `services/orderService.ts` returns it in the `Order` shape.
