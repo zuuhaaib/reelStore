@@ -86,7 +86,7 @@ test('GET /me/orders lists only my orders, newest first, with lines and shipping
   const [newest, older] = body.orders;
   assert.ok(newest.createdAt > older.createdAt);
   assert.equal(newest.totalCents, 6998);
-  assert.deepEqual(newest.items, [{ itemId: 3, name: 'In the Mood for Love', qty: 2, priceCents: 3499 }]);
+  assert.deepEqual(newest.items, [{ itemId: 3, name: 'In the Mood for Love', category: 'Blu-ray', model: 'Standard', qty: 2, priceCents: 3499 }]);
   assert.equal(older.items.length, 2);
   assert.equal(older.cardLast4, '1111');
   // Order history keeps the address it shipped to, even after the profile address changed (previous test).

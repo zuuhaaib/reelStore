@@ -7,7 +7,7 @@ export type Order = {
   status: string
   shipping: Address
   cardLast4: string
-  items: { itemId: number; name: string; qty: number; priceCents: number }[]
+  items: { itemId: number; name: string; category: string; model: string; qty: number; priceCents: number }[]
 }
 
 export type AdminOrder = Order & { customer: { id: number; email: string; name: string } }
@@ -21,3 +21,6 @@ export function formatDate(utc: string, withTime = true): string {
     ? d.toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' })
     : d.toLocaleDateString('en-CA', { dateStyle: 'medium' })
 }
+
+/** "Blu-ray" or "4K UHD, Steelbook": tells editions of the same title apart. */
+export const edition = (l: { category: string; model: string }) => (l.model === 'Standard' ? l.category : `${l.category}, ${l.model}`)

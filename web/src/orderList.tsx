@@ -1,5 +1,5 @@
 import { money } from './api.ts'
-import { formatDate, type Order } from './orders.ts'
+import { edition, formatDate, type Order } from './orders.ts'
 
 const itemCount = (o: Order) => o.items.reduce((n, l) => n + l.qty, 0)
 
@@ -20,7 +20,7 @@ export function OrderList({ orders }: { orders: Order[] }) {
           <ul className="order-lines">
             {o.items.map((l) => (
               <li key={l.itemId}>
-                <span>{l.name} <span className="muted">× {l.qty}</span></span>
+                <span>{l.name} <span className="muted">· {edition(l)} × {l.qty}</span></span>
                 <span className="num muted">{money(l.priceCents * l.qty)}</span>
               </li>
             ))}

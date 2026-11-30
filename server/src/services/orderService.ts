@@ -9,7 +9,7 @@ export type Order = {
   status: string;
   shipping: Address;
   cardLast4: string;
-  items: { itemId: number; name: string; qty: number; priceCents: number }[];
+  items: { itemId: number; name: string; category: string; model: string; qty: number; priceCents: number }[];
 };
 
 export type AdminOrder = Order & { customer: { id: number; email: string; name: string } };
@@ -33,7 +33,7 @@ function toOrders<R extends OrderRow>(rows: R[]): (Order & { row: R })[] {
     cardLast4: r.card_last4,
     items: lines
       .filter((l) => l.po_id === r.id)
-      .map((l) => ({ itemId: l.item_id, name: l.name, qty: l.qty, priceCents: l.price_cents })),
+      .map((l) => ({ itemId: l.item_id, name: l.name, category: l.category, model: l.model, qty: l.qty, priceCents: l.price_cents })),
     row: r,
   }));
 }

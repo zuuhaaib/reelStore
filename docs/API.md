@@ -26,7 +26,8 @@ Status legend: ✅ built · ⏳ planned (owner in brackets)
 // Order
 { "id": 7, "createdAt": "2026-11-30 14:02:11", "totalCents": 7498, "status": "PAID",
   "shipping": Address, "cardLast4": "1111",
-  "items": [{ "itemId": 1, "name": "Seven Samurai", "qty": 2, "priceCents": 3749 }] }
+  "items": [{ "itemId": 1, "name": "Seven Samurai", "category": "Blu-ray", "model": "Standard", "qty": 2, "priceCents": 3749 }] }
+// items[].category / model come from the item, so two editions of the same title can be told apart
 ```
 
 ## Identity ✅ (together)

@@ -16,8 +16,8 @@ export type OrderRow = {
   card_last4: string;
 };
 
-/** One line of an order, with the item's name joined in. price_cents is the unit price paid. */
-export type OrderLineRow = { po_id: number; item_id: number; name: string; qty: number; price_cents: number };
+/** One line of an order, with the item's name and edition joined in. price_cents is the unit price paid. */
+export type OrderLineRow = { po_id: number; item_id: number; name: string; category: string; model: string; qty: number; price_cents: number };
 
 /** An order row plus the customer columns the admin sales view needs. */
 export type OrderWithCustomerRow = OrderRow & { email: string; first_name: string; last_name: string };
@@ -104,7 +104,7 @@ export const orderDao = {
     const marks = orderIds.map(() => '?').join(', ');
     return db
       .prepare(
-        `SELECT pi.po_id, pi.item_id, i.name, pi.qty, pi.price_cents
+        `SELECT pi.po_id, pi.item_id, i.name, i.category, i.model, pi.qty, pi.price_cents
          FROM po_item pi JOIN item i ON i.id = pi.item_id
          WHERE pi.po_id IN (${marks}) ORDER BY pi.po_id, i.name`,
       )

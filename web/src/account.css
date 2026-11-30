@@ -49,6 +49,7 @@ textarea:hover { border-color: #5c5c5c; }
 
 .table-wrap { overflow-x: auto; background: var(--surface); border-radius: 16px; }
 .data { width: 100%; border-collapse: collapse; }
+.table-wrap .data { min-width: 640px; } /* scroll sideways on a phone instead of squeezing columns */
 .data th, .data td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
 .data th { color: var(--muted); font-weight: 500; font-size: var(--fs-small); white-space: nowrap; }
 .data tbody tr:last-child td { border-bottom: 0; }
@@ -63,6 +64,72 @@ textarea:hover { border-color: #5c5c5c; }
 
 .item-form { max-width: 640px; }
 .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* ---- Sales report: charts, export, print ---- */
+.report-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.report-head .stats { margin: 0; }
+.charts { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin-bottom: 8px; align-items: start; }
+.chart-card { background: var(--surface); border-radius: 16px; padding: 16px 20px 12px; }
+.chart-card .section-title { font-size: var(--fs-body); margin-bottom: 8px; }
+.chart { position: relative; min-width: 0; }
+.chart svg { display: block; overflow: visible; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .baseline { stroke: var(--control); stroke-width: 1; }
+.chart .axis { fill: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .axis.faint { fill: var(--control); }
+.chart .cap { fill: var(--muted); font-size: 11px; font-weight: 500; }
+.chart .hit { fill: transparent; }
+.chart .bar { fill: var(--muted); transition: fill 120ms; }
+.chart .col { cursor: default; outline: none; }
+.chart .col.on .bar { fill: var(--text); }
+.chart .col:focus-visible .hit { stroke: var(--text); stroke-width: 1; }
+.chart .tip {
+  position: absolute; top: 0; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+  display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--raised);
+  font-size: var(--fs-small); color: var(--muted); box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+}
+.chart .tip strong { color: var(--text); font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
+
+.hbars { list-style: none; margin: 0; padding: 4px 0 0; display: grid; gap: 10px; }
+.hbars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: var(--fs-small); }
+.hname { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hname .faint { color: var(--faint); }
+.hrev { color: var(--faint); text-align: right; }
+.htrack { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.hbar { height: 12px; min-width: 2px; background: var(--muted); border-radius: 0 4px 4px 0; transition: background 120ms; }
+.hbars li:hover .hbar { background: var(--text); }
+.hval { color: var(--muted); font-weight: 500; }
+
+.chart-table { margin: 0 0 20px; color: var(--muted); font-size: var(--fs-small); }
+.chart-table summary { cursor: pointer; padding: 6px 0; }
+.chart-table summary:hover { color: var(--text); }
+.chart-table table { max-width: 420px; margin-top: 8px; background: var(--surface); border-radius: 12px; }
+
+.print-only { display: none; }
+
+@media (max-width: 760px) {
+  .charts { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Print / "Save as PDF": light page, no site chrome, charts kept. Scoped to the sales report page. */
+@media print {
+  :root:has(.sales-report) {
+    --ground: #fff; --surface: #fff; --raised: #eee; --rule: #e3e3e3; --control: #bbb;
+    --text: #000; --muted: #333; --faint: #555;
+    background: #fff; color: #000;
+  }
+  :root:has(.sales-report) body { background: #fff; color: #000; }
+  :root:has(.sales-report) header, :root:has(.sales-report) .admin-tabs,
+  :root:has(.sales-report) .page-head, .sales-report .no-print { display: none !important; }
+  .sales-report .print-only { display: block; margin-bottom: 16px; }
+  .sales-report .print-only h1 { font-size: 20px; margin: 0 0 4px; }
+  .sales-report .print-only p { margin: 0; color: #555; }
+  .admin-body { padding-top: 0; }
+  .sales-report .chart-card, .sales-report .table-wrap { border: 1px solid #ddd; break-inside: avoid; }
+  .sales-report .data tr { break-inside: avoid; }
+  .sales-report .data a { color: #000; }
+  .sales-report * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
 
 @media (max-width: 640px) {
   .account { grid-template-columns: 1fr; }
