@@ -1,0 +1,27 @@
+# Runs the whole store locally or on any server with Docker:
+#   SESSION_SECRET=some-long-random-string docker compose up --build
+# Then open http://localhost:3000. The payment service is only reachable from the app, like a real gateway.
+# For a public server, put HTTPS in front and remove COOKIE_SECURE (see docs/DEPLOY.md).
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET to any long random string}
+      PAYMENT_URL: http://payment:4000
+      COOKIE_SECURE: "false" # plain http on localhost; Secure cookies would never be sent
+    volumes:
+      - estore-data:/data
+    depends_on:
+      - payment
+    restart: unless-stopped
+
+  payment:
+    build:
+      context: .
+      dockerfile: payment/Dockerfile
+    restart: unless-stopped
+
+volumes:
+  estore-data:

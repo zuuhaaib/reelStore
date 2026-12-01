@@ -1,4 +1,5 @@
-import { db } from '../db.ts';
+import { db, transaction } from '../db.ts';
+import { inventoryDao } from './inventoryDao.ts';
 
 export type ItemRow = {
   id: number;
@@ -71,4 +72,53 @@ export const itemDao = {
       genres: distinct('genre'),
     };
   },
+
+  /** Adds an item and logs its starting stock; returns the new id. */
+  create(it: NewItem): number {
+    return transaction(() => {
+      const id = Number(
+        db
+          .prepare(
+            `INSERT INTO item (name, description, category, brand, model, genre, price_cents, quantity, image_url, trailer_url)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run(it.name, it.description, it.category, it.brand, it.model, it.genre, it.priceCents, it.quantity, it.imageUrl, it.trailerUrl)
+          .lastInsertRowid,
+      );
+      if (it.quantity > 0) inventoryDao.add(id, it.quantity, 'New item');
+      return id;
+    });
+  },
+
+  /** Changes only the fields given. A quantity change is written to the inventory log with the reason. */
+  update(id: number, c: Partial<NewItem>, reason: string): void {
+    transaction(() => {
+      const before = itemDao.findById(id)!;
+      const cols: [keyof NewItem, string][] = [
+        ['name', 'name'], ['description', 'description'], ['category', 'category'], ['brand', 'brand'],
+        ['model', 'model'], ['genre', 'genre'], ['priceCents', 'price_cents'], ['quantity', 'quantity'],
+        ['imageUrl', 'image_url'], ['trailerUrl', 'trailer_url'],
+      ];
+      for (const [key, col] of cols) {
+        if (c[key] !== undefined) db.prepare(`UPDATE item SET ${col} = ? WHERE id = ?`).run(c[key], id);
+      }
+      if (c.quantity !== undefined && c.quantity !== before.quantity) {
+        inventoryDao.add(id, c.quantity - before.quantity, reason);
+      }
+    });
+  },
+};
+
+/** Item fields as admins send them (camelCase, money in cents). */
+export type NewItem = {
+  name: string;
+  description: string;
+  category: string;
+  brand: string;
+  model: string;
+  genre: string;
+  priceCents: number;
+  quantity: number;
+  imageUrl: string | null;
+  trailerUrl: string | null;
 };

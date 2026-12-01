@@ -3,8 +3,10 @@ import session from 'express-session';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { HttpError } from './httpError.ts';
+import { adminRouter } from './routes/admin.ts';
 import { authRouter } from './routes/auth.ts';
 import { catalogRouter } from './routes/catalog.ts';
+import { profileRouter } from './routes/profile.ts';
 
 export function createApp() {
   const app = express();
@@ -15,7 +17,8 @@ export function createApp() {
       secret: process.env.SESSION_SECRET ?? 'dev-only-secret',
       resave: false,
       saveUninitialized: false,
-      cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' },
+      // Secure in production (HTTPS). COOKIE_SECURE=false lets a production build run over plain http://localhost (docker compose).
+      cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production' },
       // shortcut: default in-memory session store, so a server restart signs everyone out. Swap for a DB store if that matters for the demo.
     }),
   );
@@ -24,6 +27,8 @@ export function createApp() {
   // Each feature adds its router here: catalog, cart, checkout, admin.
   app.use('/api', authRouter);
   app.use('/api', catalogRouter);
+  app.use('/api', profileRouter);
+  app.use('/api', adminRouter);
   app.use('/api', (_req, res) => void res.status(404).json({ error: 'Not found' }));
 
   // In production the built React app is served from the same origin.

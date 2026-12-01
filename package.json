@@ -1,12 +1,14 @@
 {
   "name": "estore",
   "private": true,
-  "workspaces": ["server", "web"],
+  "workspaces": ["server", "web", "payment"],
   "scripts": {
     "dev:server": "npm run dev -w server",
     "dev:web": "npm run dev -w web",
+    "dev:payment": "npm run dev -w payment",
     "build": "npm run build -w web",
     "start": "npm start -w server",
-    "test": "npm test -w server"
+    "start:payment": "npm start -w payment",
+    "test": "npm test -w server && npm test -w payment"
   }
 }
