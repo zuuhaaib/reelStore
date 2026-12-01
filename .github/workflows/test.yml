@@ -1,0 +1,21 @@
+# Runs on every push and pull request: backend + payment tests, server type-check, and a web build
+# (which type-checks the React app). A PR shows a green check or a red X before anyone merges it.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc -p server
+      - run: npm run build

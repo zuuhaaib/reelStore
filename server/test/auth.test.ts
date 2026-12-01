@@ -48,6 +48,28 @@ test('register signs in, masks the card and hides the hash', async () => {
   assert.equal((await api('/me')).body.user.address.city, 'Toronto');
 });
 
+test('card is optional at signup: left out or null gives card null', async () => {
+  const { card: _card, ...noCard } = newUser;
+  for (const [email, body] of [
+    ['nocard1@example.com', noCard],
+    ['nocard2@example.com', { ...noCard, card: null }],
+  ] as const) {
+    const api = client();
+    const r = await api('/auth/register', { body: { ...body, email } });
+    assert.equal(r.status, 201, email);
+    assert.equal(r.body.user.card, null);
+    assert.equal((await api('/me')).body.user.card, null);
+  }
+});
+
+test('a half-filled card at signup is rejected', async () => {
+  const r = await client()('/auth/register', {
+    body: { ...newUser, email: 'half@example.com', card: { name: 'Sam Lee', number: '', expiry: '' } },
+  });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error, 'Card number is required');
+});
+
 test('duplicate email is rejected (case-insensitive)', async () => {
   const r = await client()('/auth/register', { body: { ...newUser, email: 'SAM@example.com' } });
   assert.equal(r.status, 409);

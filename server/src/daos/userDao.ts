@@ -30,7 +30,7 @@ export type NewUser = {
   firstName: string;
   lastName: string;
   address: Address;
-  card: Card;
+  card: Card | null;
 };
 
 /** All SQL touching users/address lives here. */
@@ -62,7 +62,7 @@ export const userDao = {
             `INSERT INTO users (email, password_hash, first_name, last_name, address_id, card_name, card_number, card_expiry)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
           )
-          .run(u.email, u.passwordHash, u.firstName, u.lastName, addressId, u.card.name, u.card.number, u.card.expiry)
+          .run(u.email, u.passwordHash, u.firstName, u.lastName, addressId, u.card?.name ?? null, u.card?.number ?? null, u.card?.expiry ?? null)
           .lastInsertRowid,
       );
     });
