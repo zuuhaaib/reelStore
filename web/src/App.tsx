@@ -1,5 +1,7 @@
 import { Link, Route, Routes, useNavigate } from 'react-router-dom'
 import { useAuth } from './auth.tsx'
+import { useCart } from './cart.tsx'
+import Cart from './pages/Cart.tsx'
 import Catalog from './pages/Catalog.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
 import Login from './pages/Login.tsx'
@@ -15,6 +17,7 @@ import AdminUsers from './pages/admin/AdminUsers.tsx'
 
 export default function App() {
   const { user, loading, logout } = useAuth()
+  const { count } = useCart()
   const navigate = useNavigate()
 
   return (
@@ -31,6 +34,9 @@ export default function App() {
             Reel Store
           </Link>
           <nav className="links">
+            <Link to="/cart" aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}>
+              Cart{count > 0 && <span className="count num">{count}</span>}
+            </Link>
             {loading ? null : user ? (
               <>
                 <span className="muted">Hi, {user.firstName}</span>
@@ -52,6 +58,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Catalog />} />
           <Route path="/items/:id" element={<ItemDetail />} />
+          <Route path="/cart" element={<Cart />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={<Profile />} />
