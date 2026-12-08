@@ -69,13 +69,19 @@ remove a line with DELETE. Merge adds quantities, caps them at stock, and skips 
 | DELETE | `/cart/:itemId` | | `200` same as GET |
 | POST | `/cart/merge` | `{ lines: [{ itemId, qty }] }` | `200` same as GET |
 
-## Checkout ⏳ [me], signed in
+## Checkout ✅ [me], signed in
+
+Places an order from the user's cart. Leave out `address` or `card` to use the one saved in the profile; given ones are used for this order only.
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| POST | `/checkout` | `{ useSaved: true }` or `{ useSaved: false, address: Address, card: CardInput }` | `201 { order }` |
+| POST | `/checkout` | `{ address?: Address, card?: CardInput }` | `201 { order }`. Stock goes down (logged as "Order #id") and the cart is emptied |
 
-Failures: `409 { error, items: [{ itemId, available }] }` when stock is short; `402 { error: "Credit Card Authorization Failed." }` when payment is denied (cart is kept, user can retry).
+Failures:
+- `400`: the cart is empty, a field is invalid, or there's nothing saved to fall back on.
+- `409`: stock ran short since the item went in the cart (`"Only 1 of Hereditary left"`), or the same user already has a checkout in progress. Nothing is charged.
+- `402 "Credit Card Authorization Failed."`: the payment was declined. No order is made and the cart is kept, so the user can retry.
+- `503`: the payment service is down. The cart is kept.
 
 ## Admin ✅ [teammate], admin role
 
@@ -91,7 +97,7 @@ Every `/admin/*` route answers `401` when signed out and `403` for customers.
 | PUT | `/admin/items/:id` | any Item fields, plus optional `reason` (text for the log, default "Admin edit") | `200 { item }`. A `quantity` change is logged |
 | GET | `/admin/inventory-log?item=` | | `200 { entries: [{ itemId, itemName, change, reason, createdAt }] }` newest first; `item` is an item id |
 
-Stock changes from checkout should be logged too: `inventoryDao.add(itemId, -qty, 'Order #<id>')`.
+Checkout logs its stock changes as `Order #<id>`.
 
 ## Payment service ✅ [teammate] (separate app in `payment/`, not under `/api`)
 

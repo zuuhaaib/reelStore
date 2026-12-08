@@ -13,6 +13,8 @@ type CartState = {
   setQty: (item: Item, qty: number) => Promise<void>
   add: (item: Item, qty?: number) => Promise<void>
   remove: (itemId: number) => Promise<void>
+  /** Reloads the signed-in user's cart from the server (after checkout empties it or finds a stock change). */
+  refresh: () => Promise<void>
 }
 
 const CartContext = createContext<CartState | null>(null)
@@ -109,6 +111,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLines((prev) => (prev ?? []).filter((l) => l.item.id !== itemId))
   }
 
+  async function refresh() {
+    if (userId) setLines((await api<ServerCart>('/cart')).lines)
+  }
+
   async function add(item: Item, qty = 1) {
     const have = lines?.find((l) => l.item.id === item.id)?.qty ?? 0
     await setQty(item, have + qty)
@@ -117,7 +123,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const count = lines?.reduce((n, l) => n + l.qty, 0) ?? 0
   const totalCents = lines?.reduce((sum, l) => sum + l.qty * l.item.priceCents, 0) ?? 0
 
-  return <CartContext.Provider value={{ lines, count, totalCents, setQty, add, remove }}>{children}</CartContext.Provider>
+  return <CartContext.Provider value={{ lines, count, totalCents, setQty, add, remove, refresh }}>{children}</CartContext.Provider>
 }
 
 export function useCart(): CartState {

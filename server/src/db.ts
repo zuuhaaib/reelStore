@@ -13,8 +13,9 @@ export const db = new DatabaseSync(dbPath);
 db.exec('PRAGMA foreign_keys = ON');
 db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'));
 
-/** Runs fn inside one transaction; rolls back if it throws. */
+/** Runs fn inside one transaction; rolls back if it throws. Inside another transaction it just joins that one. */
 export function transaction<T>(fn: () => T): T {
+  if (db.isTransaction) return fn();
   db.exec('BEGIN');
   try {
     const result = fn();

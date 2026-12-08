@@ -107,6 +107,11 @@ export const itemDao = {
       }
     });
   },
+
+  /** Adds delta (negative to take) to the stock, never below 0. Returns false if there wasn't enough. Not logged: callers log. */
+  changeStock(id: number, delta: number): boolean {
+    return db.prepare('UPDATE item SET quantity = quantity + ? WHERE id = ? AND quantity + ? >= 0').run(delta, id, delta).changes > 0;
+  },
 };
 
 /** Item fields as admins send them (camelCase, money in cents). */

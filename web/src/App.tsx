@@ -3,8 +3,10 @@ import { useAuth } from './auth.tsx'
 import { useCart } from './cart.tsx'
 import Cart from './pages/Cart.tsx'
 import Catalog from './pages/Catalog.tsx'
+import Checkout from './pages/Checkout.tsx'
 import ItemDetail from './pages/ItemDetail.tsx'
 import Login from './pages/Login.tsx'
+import OrderPlaced from './pages/OrderPlaced.tsx'
 import Profile from './pages/Profile.tsx'
 import Register from './pages/Register.tsx'
 import AdminInventory from './pages/admin/AdminInventory.tsx'
@@ -59,6 +61,8 @@ export default function App() {
           <Route path="/" element={<Catalog />} />
           <Route path="/items/:id" element={<ItemDetail />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/checkout/done" element={<OrderPlaced />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={<Profile />} />

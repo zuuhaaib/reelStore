@@ -179,6 +179,22 @@ label { display: grid; gap: 6px; color: var(--muted); font-weight: 500; }
 .cart-empty { padding: 32px 0; }
 .cart-empty a { color: var(--text); }
 
+/* ---- Checkout: form steps beside the same sticky summary as the cart ---- */
+.checkout { margin-top: 20px; }
+.checkout-steps { display: grid; gap: 28px; background: var(--surface); border-radius: var(--radius-card); padding: 24px var(--pad); }
+.choices { display: grid; gap: 8px; }
+.choice { display: flex; align-items: center; gap: 10px; padding: 12px 14px; color: var(--text); font-weight: 400;
+  border: 1px solid var(--control); border-radius: var(--radius-field); cursor: pointer; }
+.choice:has(input:checked) { border-color: var(--text); }
+.choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--text); }
+.summary-title { margin: 0; font-size: var(--fs-section); line-height: 22px; font-weight: 600; }
+.summary-lines { list-style: none; margin: 0; padding: 0 0 12px; display: grid; gap: 6px; border-bottom: 1px solid var(--rule); }
+.summary-lines li { display: flex; justify-content: space-between; gap: 12px; }
+.cart-summary a { color: var(--text); }
+.checkout-gate, .placed { max-width: 640px; display: grid; gap: 16px; justify-items: start; }
+.checkout-gate p, .placed p { margin: 0; }
+.placed .orders { width: 100%; }
+
 /* ---- Phone ---- */
 @media (max-width: 640px) {
   .bar, main { padding-left: 16px; padding-right: 16px; }
@@ -203,6 +219,7 @@ label { display: grid; gap: 6px; color: var(--muted); font-weight: 500; }
   .cart-line .stepper { grid-column: 2; grid-row: 2; }
   .cart-line .line-total { grid-column: 3; grid-row: 2; }
   main > form { padding: 22px 16px; }
+  .checkout-steps { padding: 20px 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }

@@ -7,6 +7,7 @@ import { adminRouter } from './routes/admin.ts';
 import { authRouter } from './routes/auth.ts';
 import { cartRouter } from './routes/cart.ts';
 import { catalogRouter } from './routes/catalog.ts';
+import { checkoutRouter } from './routes/checkout.ts';
 import { profileRouter } from './routes/profile.ts';
 
 export function createApp() {
@@ -29,6 +30,7 @@ export function createApp() {
   app.use('/api', authRouter);
   app.use('/api', catalogRouter);
   app.use('/api', cartRouter);
+  app.use('/api', checkoutRouter);
   app.use('/api', profileRouter);
   app.use('/api', adminRouter);
   app.use('/api', (_req, res) => void res.status(404).json({ error: 'Not found' }));

@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { money } from '../api.ts'
 import { useCart, type CartLine } from '../cart.tsx'
 
 /** The cart: change quantities or remove lines; the total updates as soon as each change is saved. */
 export default function Cart() {
   const { lines, count, totalCents } = useCart()
+  const navigate = useNavigate()
+  const short = lines?.some((l) => l.qty > l.item.quantity) ?? false
 
   return (
     <>
@@ -31,8 +33,7 @@ export default function Cart() {
               <span className="num">{money(totalCents)}</span>
             </p>
             <p className="muted">Shipping and payment come next, at checkout.</p>
-            {/* Checkout is the next feature; this button links to it once that page exists. */}
-            <button disabled>Checkout</button>
+            <button disabled={short} onClick={() => navigate('/checkout')}>Checkout</button>
             <Link to="/" className="continue">Continue shopping</Link>
           </aside>
         </div>
