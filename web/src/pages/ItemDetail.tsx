@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, money, type Item } from '../api.ts'
+import { useCart } from '../cart.tsx'
 import { StockNote } from '../stock.tsx'
 
 /** Product page: full details plus how many are left in stock. */
@@ -44,9 +45,40 @@ export default function ItemDetail() {
             <dt>Genre</dt><dd>{item.genre}</dd>
             <dt>In stock</dt><dd className="num">{item.quantity > 0 ? item.quantity : 'Sold out'}</dd>
           </dl>
-          {/* Add to cart goes here once the cart is built */}
+          <AddToCart item={item} />
         </div>
       </article>
     </>
+  )
+}
+
+/** Add-to-cart button with its own result line: "Added · 2 in your cart" or the stock error. */
+function AddToCart({ item }: { item: Item }) {
+  const { lines, add } = useCart()
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const inCart = lines?.find((l) => l.item.id === item.id)?.qty ?? 0
+
+  async function onAdd() {
+    setBusy(true)
+    try {
+      await add(item)
+      setStatus({ ok: true, text: `Added · ${inCart + 1} in your cart` })
+    } catch (e) {
+      setStatus({ ok: false, text: (e as Error).message })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (item.quantity === 0) return <p className="buy"><button disabled>Sold out</button></p>
+  return (
+    <div className="buy">
+      <button onClick={onAdd} disabled={busy || lines === null}>Add to cart</button>
+      <p role="status" className={status && !status.ok ? 'error' : 'muted'}>
+        {status?.text}
+        {status?.ok && <> · <Link to="/cart">View cart</Link></>}
+      </p>
+    </div>
   )
 }

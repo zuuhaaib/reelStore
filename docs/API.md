@@ -57,7 +57,10 @@ Unknown `sort`/`dir` values or a repeated parameter give `400`.
 | GET | `/items/facets` | `200 { categories: string[], brands: string[], models: string[], genres: string[] }` (fills filter dropdowns) |
 | GET | `/items/:id` | `200 { item }`. `404` if missing |
 
-## Cart ⏳ [me], signed in (guest cart lives in localStorage and is merged on login)
+## Cart ✅ [me], signed in (guest cart lives in localStorage and is merged on login)
+
+Carts are stored per user, so they survive logout. `qty` is 1-99 and at most the item's stock (`409 "Only 2 of Hereditary left"`);
+remove a line with DELETE. Merge adds quantities, caps them at stock, and skips unknown or sold-out items.
 
 | Method | Path | Body | Success |
 |---|---|---|---|

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { HttpError } from './httpError.ts';
 import { adminRouter } from './routes/admin.ts';
 import { authRouter } from './routes/auth.ts';
+import { cartRouter } from './routes/cart.ts';
 import { catalogRouter } from './routes/catalog.ts';
 import { profileRouter } from './routes/profile.ts';
 
@@ -27,6 +28,7 @@ export function createApp() {
   // Each feature adds its router here: catalog, cart, checkout, admin.
   app.use('/api', authRouter);
   app.use('/api', catalogRouter);
+  app.use('/api', cartRouter);
   app.use('/api', profileRouter);
   app.use('/api', adminRouter);
   app.use('/api', (_req, res) => void res.status(404).json({ error: 'Not found' }));
