@@ -34,7 +34,7 @@ Status legend: ✅ built · ⏳ planned (owner in brackets)
 
 | Method | Path | Body | Success |
 |---|---|---|---|
-| POST | `/auth/register` | `{ email, password (8-128), firstName, lastName, address: Address, card: CardInput }` | `201 { user }`, signs in. `409` if email taken |
+| POST | `/auth/register` | `{ email, password (8-128), firstName, lastName, address: Address, card?: CardInput \| null }` (card optional; if sent it must be complete) | `201 { user }`, signs in. `409` if email taken |
 | POST | `/auth/login` | `{ email, password }` | `200 { user }`. `401` on bad credentials |
 | POST | `/auth/logout` | | `204` |
 | GET | `/me` | | `200 { user }`. `401` if signed out |

@@ -33,7 +33,8 @@ export async function register(body: unknown): Promise<PublicUser> {
     firstName: v.str(body, 'firstName', 60),
     lastName: v.str(body, 'lastName', 60),
     address: v.address(body),
-    card: v.card(body),
+    // Optional: leave it out (or null) to sign up without a card; a card that is sent must be complete.
+    card: (body as any)?.card == null ? null : v.card(body),
   };
   if (userDao.findByEmail(input.email)) throw new HttpError(409, 'An account with that email already exists');
   const id = userDao.create({ ...input, passwordHash: await hashPassword(input.password) });

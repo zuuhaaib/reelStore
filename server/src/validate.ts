@@ -3,10 +3,11 @@ import type { Address, Card } from './daos/userDao.ts';
 
 // Input checks for request bodies. Each returns a clean value or throws a 400.
 
-export function str(body: any, field: string, max = 100): string {
+/** label is the name shown in the error message (defaults to the field name). */
+export function str(body: any, field: string, max = 100, label = field): string {
   const v = body?.[field];
-  if (typeof v !== 'string' || !v.trim()) throw new HttpError(400, `${field} is required`);
-  if (v.length > max) throw new HttpError(400, `${field} must be at most ${max} characters`);
+  if (typeof v !== 'string' || !v.trim()) throw new HttpError(400, `${label} is required`);
+  if (v.length > max) throw new HttpError(400, `${label} must be at most ${max} characters`);
   return v.trim();
 }
 
@@ -40,9 +41,10 @@ export function address(body: any): Address {
 export function card(body: any): Card {
   const c = body?.card;
   if (typeof c !== 'object' || c === null) throw new HttpError(400, 'card is required');
-  const number = str(c, 'number', 30).replace(/[\s-]/g, '');
-  if (!/^\d{12,19}$/.test(number)) throw new HttpError(400, 'card.number must be 12 to 19 digits');
-  const expiry = str(c, 'expiry', 5);
-  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) throw new HttpError(400, 'card.expiry must be MM/YY');
-  return { name: str(c, 'name'), number, expiry };
+  const name = str(c, 'name', 100, 'Name on card');
+  const number = str(c, 'number', 30, 'Card number').replace(/[\s-]/g, '');
+  if (!/^\d{12,19}$/.test(number)) throw new HttpError(400, 'Card number must be 12 to 19 digits');
+  const expiry = str(c, 'expiry', 5, 'Card expiry');
+  if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) throw new HttpError(400, 'Card expiry must be MM/YY');
+  return { name, number, expiry };
 }

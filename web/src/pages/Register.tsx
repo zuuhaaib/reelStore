@@ -4,7 +4,7 @@ import { api, type User } from '../api.ts'
 import { useAuth } from '../auth.tsx'
 import { useSafeNext } from '../safeNext.ts'
 
-/** Registration: account, default shipping address and default card (all required by the spec). */
+/** Registration: account and default shipping address, plus an optional default card (can be added later on the profile page). */
 export default function Register() {
   const { setUser } = useAuth()
   const navigate = useNavigate()
@@ -25,7 +25,10 @@ export default function Register() {
           firstName: f.firstName,
           lastName: f.lastName,
           address: { street: f.street, city: f.city, province: f.province, country: f.country, zip: f.zip, phone: f.phone },
-          card: { name: f.cardName, number: f.cardNumber, expiry: f.cardExpiry },
+          // Card is optional: send it only if any card field was filled (the server rejects a half-filled one).
+          card: f.cardName.trim() || f.cardNumber.trim() || f.cardExpiry.trim()
+            ? { name: f.cardName, number: f.cardNumber, expiry: f.cardExpiry }
+            : null,
         },
       })
       setUser(user)
@@ -63,11 +66,12 @@ export default function Register() {
         <label>Phone (optional)<input name="phone" type="tel" autoComplete="tel" /></label>
       </fieldset>
       <fieldset>
-        <legend>Credit card</legend>
-        <label>Name on card<input name="cardName" autoComplete="cc-name" required /></label>
+        <legend>Credit card (optional)</legend>
+        <p className="muted" id="card-note">Save one now for faster checkout, or add it later from your account.</p>
+        <label>Name on card<input name="cardName" autoComplete="cc-name" aria-describedby="card-note" /></label>
         <div className="row">
-          <label>Card number<input name="cardNumber" inputMode="numeric" autoComplete="cc-number" required /></label>
-          <label>Expiry (MM/YY)<input name="cardExpiry" placeholder="MM/YY" autoComplete="cc-exp" pattern="(0[1-9]|1[0-2])/\d{2}" required /></label>
+          <label>Card number<input name="cardNumber" inputMode="numeric" autoComplete="cc-number" /></label>
+          <label>Expiry (MM/YY)<input name="cardExpiry" placeholder="MM/YY" autoComplete="cc-exp" pattern="(0[1-9]|1[0-2])/\d{2}" /></label>
         </div>
       </fieldset>
       {error && <p className="error" role="alert">{error}</p>}
