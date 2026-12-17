@@ -9,7 +9,9 @@ A film store selling physical media (Blu-ray, 4K UHD, DVD, posters).
 
 ## Try it online
 
-Deployed on Render: **https://reelstore.onrender.com** (payment service: https://reelstore-payment.onrender.com). Sign in with the test accounts below.
+Deployed on Render: **https://reelstore.onrender.com**. Sign in with the test accounts below.
+
+The payment service runs separately and has no web page of its own. To check that it is running, open https://reelstore-payment.onrender.com/health: it shows `{"ok":true}`.
 
 On Render's free plan a service that has not been used for 15 minutes goes to sleep, so the first page can take about a minute to load. The store wakes the payment service when it starts; if a checkout right after that says the payment service is unavailable, wait a minute and try again. The database goes back to the demo data whenever the service restarts.
 

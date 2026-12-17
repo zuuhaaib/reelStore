@@ -51,7 +51,8 @@ The store keeps the payment service awake: in production it calls the payment se
 starts and every 10 minutes after (`server/src/paymentClient.ts`), so a checkout does not hit a sleeping
 payment service while the store is in use. Before a demo, open the store a minute early so it is awake.
 
-Live deployment: https://reelstore.onrender.com (store) and https://reelstore-payment.onrender.com (payment).
+Live deployment: https://reelstore.onrender.com (store). Payment service health check: https://reelstore-payment.onrender.com/health
+(shows `{"ok":true}`; the payment service has no web page of its own, so its bare URL answers `{"error":"Not found"}`).
 
 ## 3. Any Linux server with Docker (VM from a cloud provider)
 
