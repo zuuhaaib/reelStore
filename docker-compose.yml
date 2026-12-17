@@ -1,5 +1,6 @@
 # Runs the whole store locally or on any server with Docker:
-#   SESSION_SECRET=some-long-random-string docker compose up --build
+#   docker compose up --build
+# Optional: put SESSION_SECRET=any-long-random-string in a .env file next to this one.
 # Then open http://localhost:3000. The payment service is only reachable from the app, like a real gateway.
 # For a public server, put HTTPS in front and remove COOKIE_SECURE (see docs/DEPLOY.md).
 services:
@@ -8,7 +9,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET to any long random string}
+      SESSION_SECRET: ${SESSION_SECRET:-local-docker-secret} # set your own in .env for anything public
       PAYMENT_URL: http://payment:4000
       COOKIE_SECURE: "false" # plain http on localhost; Secure cookies would never be sent
     volumes:

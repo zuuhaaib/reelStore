@@ -11,7 +11,7 @@ Environment variables for **app**:
 
 | Variable | Needed | Meaning |
 |---|---|---|
-| `SESSION_SECRET` | yes | any long random string; signs the login cookie |
+| `SESSION_SECRET` | yes in public deployments | any long random string; signs the login cookie. Docker Compose falls back to a fixed local value; set your own in a `.env` file |
 | `PAYMENT_URL` | yes | where the payment service lives, e.g. `http://payment:4000` |
 | `DB_PATH` | no | SQLite file, default `/data/estore.db` in the image. Mount a volume on `/data` to keep data |
 | `COOKIE_SECURE` | no | `false` only when serving plain `http://` (local Docker). Leave unset behind HTTPS |
@@ -21,10 +21,10 @@ A new, empty database is created and seeded with the demo items and test account
 ## 1. Locally with Docker Compose
 
 ```sh
-SESSION_SECRET=some-long-random-string docker compose up --build
+docker compose up --build
 ```
 
-Open http://localhost:3000. Sign in as `admin@estore.test` / `admin123` for the admin pages.
+Works the same on Windows, macOS and Linux. Open http://localhost:3000. Sign in as `admin@estore.test` / `admin123` for the admin pages.
 Data lives in the `estore-data` volume; `docker compose down -v` wipes it (it reseeds on next start).
 
 ## 2. Public deployment on Render (free, HTTPS included)
@@ -53,7 +53,8 @@ Before a demo, open both URLs a minute early so neither is asleep when you check
 
 ```sh
 git clone https://github.com/zuuhaaib/reelStore.git && cd reelStore
-SESSION_SECRET=some-long-random-string docker compose up -d --build
+echo "SESSION_SECRET=$(openssl rand -hex 32)" > .env   # a real secret for a server
+docker compose up -d --build
 ```
 
 The store is on port 3000. Without HTTPS, keep `COOKIE_SECURE: "false"` (as in `docker-compose.yml`) or logins won't stick.
