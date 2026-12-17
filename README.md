@@ -7,6 +7,12 @@ A film store selling physical media (Blu-ray, 4K UHD, DVD, posters).
 - `payment/`: the fake payment service, a separate Express app (`POST /pay`, port 4000).
 - `docs/API.md`: the API contract both of us build against. `docs/DEPLOY.md`: Docker and deployment.
 
+## Try it online
+
+Deployed on Render: **https://reelstore.onrender.com** (payment service: https://reelstore-payment.onrender.com). Sign in with the test accounts below.
+
+On Render's free plan a service that has not been used for 15 minutes goes to sleep, so the first page can take about a minute to load. The store wakes the payment service when it starts; if a checkout right after that says the payment service is unavailable, wait a minute and try again. The database goes back to the demo data whenever the service restarts.
+
 ## Get the code
 
 ```sh
