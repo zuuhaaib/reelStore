@@ -44,7 +44,7 @@ export default function App() {
                 <span className="muted">Hi, {user.firstName}</span>
                 {user.role === 'admin' && <Link to="/admin">Admin</Link>}
                 <Link to="/profile">Account</Link>
-                <button className="secondary" onClick={() => logout().then(() => navigate('/'))}>Sign out</button>
+                <button className="secondary" onClick={() => { navigate('/'); void logout() }}>Sign out</button>
               </>
             ) : (
               <>
