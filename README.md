@@ -19,6 +19,8 @@ On Render's free plan a service that has not been used for 15 minutes goes to sl
 
 ## Get the code
 
+**Source code:** https://github.com/zuuhaaib/reelStore (public repository)
+
 ```sh
 git clone https://github.com/zuuhaaib/reelStore.git
 cd reelStore
@@ -26,7 +28,7 @@ cd reelStore
 
 Or on GitHub: **Code → Download ZIP**, unzip it, and open a terminal in the unzipped folder (`reelStore-main`). Then run it with Node (below) or with Docker.
 
-**SQL scripts:** the database schema is `server/src/schema.sql` and the seed data (items and test accounts) is in `server/src/seed.ts`. You don't need to run them by hand: the server creates the SQLite database and loads the seed data the first time it starts.
+**SQL scripts:** [server/src/schema.sql](https://github.com/zuuhaaib/reelStore/blob/main/server/src/schema.sql) (tables) and [server/src/seed.ts](https://github.com/zuuhaaib/reelStore/blob/main/server/src/seed.ts) (demo data: items and test accounts). You don't need to run them by hand: the server creates the SQLite database and loads the seed data the first time it starts.
 
 ## Run it
 
